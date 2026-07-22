@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrition Warriors: Healthy Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --moss:#2E7D4F; --moss-dark:#1B4D31; --leaf:#8BD17C;
+    --sun:#FFC23C; --berry:#E0466B; --sky:#CDEFEA; --cream:#FBF7E9;
+    --ink:#22321F; --white:#FFFFFF; --danger:#D6395A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito',sans-serif; color:var(--ink); min-height:100vh;
+    background:linear-gradient(180deg, var(--sky) 0%, var(--cream) 55%, #E9F5DD 100%);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .game-shell{
+    width:100%; max-width:640px; background:var(--white); border-radius:26px;
+    border:4px solid var(--moss-dark); box-shadow:0 8px 0 rgba(27,77,49,0.25);
+    overflow:hidden; position:relative;
+  }
+  .top-banner{background:linear-gradient(135deg, var(--moss), var(--moss-dark)); color:white; padding:16px 20px 12px;}
+
+  .top-banner h1{font-family:'Baloo 2',sans-serif; font-size:1.3rem; margin:0;}
+
+  .top-banner .subtitle{font-size:0.78rem; opacity:0.88; margin-top:2px;}
+
+  .hud{display:flex; justify-content:space-between; align-items:center; padding:10px 18px;
+    background:#F1F8EC; border-bottom:3px dashed #C9E4B8; font-family:'Baloo 2',sans-serif; font-size:0.9rem;}
+
+  .score-badge{background:var(--sun); color:var(--moss-dark); padding:3px 10px; border-radius:999px; font-weight:700;}
+
+  .mute-btn{background:none; border:none; font-size:1.1rem; cursor:pointer;}
+
+  .screen{padding:20px 20px 22px; display:none;}
+
+  .screen.active{display:block; animation:fadeIn 0.3s ease;}
+
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  h2.title{font-family:'Baloo 2',sans-serif; color:var(--moss-dark); font-size:1.25rem; margin:0 0 8px;}
+
+  p.brief{font-size:0.9rem; line-height:1.45; margin:0 0 10px;}
+
+  .btn{font-family:'Baloo 2',sans-serif; font-size:1rem; background:var(--berry); color:white; border:none;
+    padding:12px 18px; border-radius:13px; cursor:pointer; width:100%; box-shadow:0 5px 0 #a52f4b;
+    transition:transform 0.08s ease; margin-top:6px;}
+
+  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 #a52f4b;}
+
+  .btn.secondary{background:var(--moss); box-shadow:0 5px 0 var(--moss-dark);}
+
+  .btn.secondary:active{box-shadow:0 2px 0 var(--moss-dark);}
+
+  .btn.small{padding:8px 12px; font-size:0.85rem; width:auto;}
+
+  .btn:disabled{opacity:0.5; cursor:default;}
+
+  .row-btns{display:flex; gap:8px;}
+
+  .mission-box{background:#F1F8EC; border:2px solid #D9EDC8; border-radius:14px; padding:12px 14px; margin-bottom:12px;}
+
+  .mission-box .cols{display:flex; gap:16px; font-size:0.85rem; margin-top:6px;}
+
+  .mission-box .cols div{flex:1;}
+
+  .mission-box .cols b{display:block; color:var(--moss-dark); margin-bottom:3px;}
+
+  .level-list{display:flex; flex-direction:column; gap:8px; margin:14px 0 18px;}
+
+  .level-row{display:flex; align-items:center; gap:10px; background:#F1F8EC; border:2px solid #D9EDC8;
+    border-radius:12px; padding:9px 12px; font-size:0.85rem;}
+    
+  .level-row .num{font-family:'Baloo 2',sans-serif; background:var(--moss); color:white; width:22px; height:22px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; flex-shrink:0;}
+  .level-row .badge-slot{margin-left:auto; font-size:1.2rem;}
+
+  /* CATCH GAME */
+  .catch-area{position:relative; height:250px; background:linear-gradient(180deg,#D8F0E4,#C3E8D3);
+    border-radius:16px; overflow:hidden; border:2px solid #b6dcc7; margin-bottom:10px;}
+  .falling-item{position:absolute; font-size:1.8rem; top:0; transform:translate(-50%,-50%); user-select:none;}
+  .basket{position:absolute; bottom:6px; font-size:2.2rem; transform:translateX(-50%); transition:left 0.12s linear; user-select:none;}
+  .catch-controls{display:flex; gap:8px; margin-bottom:10px;}
+  .catch-controls button{flex:1; font-family:'Baloo 2',sans-serif; font-size:1.3rem; padding:10px; border-radius:12px;
+    border:2px solid var(--moss); background:white; cursor:pointer;}
+  .catch-stats{display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:8px; font-family:'Baloo 2',sans-serif; color:var(--moss-dark);}
+
+  /* BOSS BATTLE */
+  .boss-stage{background:linear-gradient(180deg,#E9F6E1,#DCEFCF); border-radius:16px; padding:16px; text-align:center; margin-bottom:12px; position:relative;}
+  .boss-name{font-family:'Baloo 2',sans-serif; color:var(--moss-dark); font-size:1.05rem; margin:2px 0 6px;}
+  .boss-emoji{font-size:3.2rem; display:inline-block; transition:transform 0.2s ease;}
+  .boss-emoji.hit{animation:shake 0.3s ease;}
+  .boss-emoji.attack{animation:lunge 0.3s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0) rotate(0);}25%{transform:translateX(-8px) rotate(-6deg);}75%{transform:translateX(8px) rotate(6deg);}}
+  @keyframes lunge{0%,100%{transform:translateX(0);}50%{transform:translateX(12px) scale(1.05);}}
+  .hp-track{height:14px; background:#D8C9A3; border-radius:999px; overflow:hidden; margin-top:8px; border:2px solid #b8a67c;}
+  .hp-fill{height:100%; background:linear-gradient(90deg,var(--danger),#f08a9c); width:100%; transition:width 0.3s ease;}
+  .weapon-row{display:flex; gap:8px; margin-bottom:10px;}
+  .weapon-btn{flex:1; font-family:'Baloo 2',sans-serif; font-size:0.82rem; padding:10px 4px; border-radius:12px;
+    border:2px solid var(--moss); background:white; cursor:pointer; text-align:center;}
+  .weapon-btn:disabled{opacity:0.45;}
+  .telegraph{display:none; background:#FFF1E0; border:2px solid var(--sun); border-radius:14px; padding:12px; text-align:center; margin-bottom:10px;}
+  .telegraph.show{display:block; animation:fadeIn 0.2s ease;}
+  .telegraph .attack-name{font-family:'Baloo 2',sans-serif; color:#a5560a; margin-bottom:8px;}
+  .telegraph-timer{height:8px; background:#f3d9ad; border-radius:999px; overflow:hidden; margin-bottom:10px;}
+  .telegraph-timer-fill{height:100%; background:var(--danger); width:100%;}
+  .defense-row{display:flex; gap:6px;}
+  .defense-btn{flex:1; font-family:'Baloo 2',sans-serif; font-size:0.75rem; padding:9px 4px; border-radius:10px;
+    border:2px solid var(--berry); background:white; cursor:pointer;}
+
+  /* QUIZ */
+  .question-box{background:var(--cream); border:2px solid #EDE0BE; border-radius:16px; padding:14px 14px 4px;}
+  .question-box h3{font-family:'Baloo 2',sans-serif; font-size:1rem; margin:0 0 10px; line-height:1.35;}
+  .options{display:flex; flex-direction:column; gap:8px; margin-bottom:12px;}
+  .option-btn{text-align:left; background:white; border:2px solid #E2D9BC; border-radius:11px; padding:10px 13px;
+    font-family:'Nunito',sans-serif; font-weight:700; font-size:0.88rem; cursor:pointer; color:var(--ink);}
+  .option-btn.correct{background:#DEF3D9; border-color:var(--moss); color:var(--moss-dark);}
+  .option-btn.incorrect{background:#FBE2E7; border-color:var(--berry); color:#8f2740;}
+  .option-btn:disabled{cursor:default;}
+  .quiz-progress{font-size:0.78rem; color:var(--moss-dark); font-family:'Baloo 2',sans-serif; margin-bottom:8px;}
+
+  .inventory{display:flex; gap:6px; flex-wrap:wrap; margin:0 0 10px; min-height:24px;}
+  .inventory span{font-size:1.2rem;}
+
+  /* GENERIC RESULT SCREENS */
+  .center{text-align:center;}
+  .big-emoji{font-size:2.8rem;}
+  .certificate{border:3px dashed var(--sun); border-radius:16px; padding:18px 14px; background:#FFFDF3; margin:10px 0 16px;}
+  .certificate .crown{font-size:2.4rem;}
+  .certificate h2{font-family:'Baloo 2',sans-serif; color:var(--moss-dark); margin:6px 0 2px; font-size:1.2rem;}
+  .certificate .title{font-family:'Baloo 2',sans-serif; color:var(--berry); font-size:1.1rem; margin:4px 0 10px;}
+  .stat-row{display:flex; justify-content:space-around; margin:12px 0;}
+  .stat .num{font-size:1.3rem; color:var(--moss-dark); display:block; font-family:'Baloo 2',sans-serif;}
+  .stat .lbl{font-size:0.68rem; color:#6a7a63;}
+
+  .ach-list{display:flex; flex-direction:column; gap:6px; margin:12px 0;}
+  .ach-item{display:flex; align-items:center; gap:8px; background:#F1F8EC; border:2px solid #D9EDC8; border-radius:10px;
+    padding:8px 10px; font-size:0.82rem; text-align:left;}
+  .ach-item.locked{opacity:0.4;}
+  .ach-item .ic{font-size:1.3rem;}
+
+  .credits-block{background:#F1F8EC; border:2px solid #D9EDC8; border-radius:14px; padding:14px; font-size:0.85rem; line-height:1.6; margin-bottom:14px;}
+  .credits-block b{color:var(--moss-dark);}
+
+  .toast{position:absolute; top:10px; left:50%; transform:translateX(-50%); background:var(--moss-dark); color:white;
+    padding:8px 16px; border-radius:999px; font-family:'Baloo 2',sans-serif; font-size:0.8rem; opacity:0; pointer-events:none;
+    transition:opacity 0.3s ease, top 0.3s ease; z-index:20; white-space:nowrap;}
+  .toast.show{opacity:1; top:20px;}
+
+  @media (max-width:420px){ .top-banner h1{font-size:1.1rem;} }
+</style>
+</head>
+<body>
+<div class="game-shell">
+  <div class="toast" id="toast"></div>
+  <div class="top-banner">
+    <h1>🛡️ Nutrition Warriors: Healthy Quest</h1>
+    <div class="subtitle" id="banner-subtitle">Collect. Defend. Learn. Become the Nutrition Champion.</div>
+  </div>
+  <div class="hud" id="hud" style="display:none;">
+    <div id="hearts-display"></div>
+    <div id="level-indicator" style="color:#3d5a34;">Level 1 of 5</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div class="score-badge">⭐ <span id="score-display">0</span></div>
+      <button class="mute-btn" id="mute-btn" title="Toggle sound">🔊</button>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div class="screen active" id="start-screen">
+    <div class="center">
+      <div class="big-emoji">🧝‍♀️🥦⚔️👑</div>
+      <h2 class="title">Save the Healthy Kingdom</h2>
+      <p class="brief">Collect healthy foods, dodge junk food enemies, answer nutrition quizzes to unlock gates, and battle food monsters. Defeat all 5 bosses to earn the title of Nutrition Champion.</p>
+    </div>
+    <div class="level-list" id="level-list"></div>
+    <div class="mission-box" id="leaderboard-box">
+      <b style="font-family:'Baloo 2',sans-serif; color:var(--moss-dark); display:block; margin-bottom:6px;">🏆 Top Players</b>
+      <div id="leaderboard-list" style="font-size:0.85rem;">Loading...</div>
+      <div style="font-size:0.68rem; color:#6a7a63; margin-top:8px;">Scores are shared with everyone who plays this game.</div>
+    </div>
+    <button class="btn" id="start-btn">Begin the Quest</button>
+    <button class="btn secondary" id="credits-btn">Credits</button>
+  </div>
+
+  <!-- CREDITS -->
+  <div class="screen" id="credits-screen">
+    <h2 class="title">Credits</h2>
+    <div class="credits-block">
+      <b>Nutrition Warriors: Healthy Quest</b><br><br>
+      Developed by:<br><b>Cardiente Jay Marc P.</b><br><br>
+      Programming:<br>HTML, CSS, JavaScript<br><br>
+      Special Thanks:<br>Instructor, Classmates, Nutrition Month Committee
+    </div>
+    <button class="btn secondary" id="credits-back-btn">Back</button>
+  </div>
+
+  <!-- LEVEL BRIEF (generic, reused for every level) -->
+  <div class="screen" id="brief-screen">
+    <h2 class="title" id="brief-title">Level</h2>
+    <div class="mission-box">
+      <p class="brief" id="brief-mission"></p>
+      <div class="cols">
+        <div><b>Collect / Use</b><div id="brief-good"></div></div>
+        <div><b>Avoid / Face</b><div id="brief-bad"></div></div>
+      </div>
+    </div>
+    <p class="brief">Boss: <b id="brief-boss"></b> — Reward: <b id="brief-reward"></b></p>
+    <button class="btn" id="brief-start-btn">Start Mission</button>
+  </div>
+
+  <!-- CATCH GAME (used for level 1 and level 3) -->
+  <div class="screen" id="catch-screen">
+    <div class="catch-stats"><span id="catch-progress">Caught 0 / 12</span><span id="catch-label">Healthy Food Hunt</span></div>
+    <div class="catch-area" id="catch-area"></div>
+    <div class="catch-controls">
+      <button id="catch-left">⬅️</button>
+      <button id="catch-right">➡️</button>
+    </div>
+    <div class="inventory" id="catch-inventory"></div>
+  </div>
+
+  <!-- QUIZ (level 2) -->
+  <div class="screen" id="quiz-screen">
+    <div class="quiz-progress" id="quiz-progress">Question 1 of 10</div>
+    <div class="question-box">
+      <h3 id="quiz-question">Question</h3>
+      <div class="options" id="quiz-options"></div>
+    </div>
+    <button class="btn" id="quiz-next-btn" style="display:none;">Continue</button>
+  </div>
+
+  <!-- BOSS BATTLE (used for boss fights of levels 1,3,4,5) -->
+  <div class="screen" id="boss-screen">
+    <div class="boss-stage">
+      <div class="boss-name" id="boss-name">Boss</div>
+      <div class="boss-emoji" id="boss-emoji">👾</div>
+      <div class="hp-track"><div class="hp-fill" id="boss-hp-fill"></div></div>
+    </div>
+    <div class="telegraph" id="telegraph">
+      <div class="attack-name" id="telegraph-name">Incoming Attack!</div>
+      <div class="telegraph-timer"><div class="telegraph-timer-fill" id="telegraph-timer-fill"></div></div>
+      <div class="defense-row" id="telegraph-buttons"></div>
+    </div>
+    <div class="weapon-row" id="weapon-row"></div>
+    <div id="wave-indicator" class="quiz-progress"></div>
+  </div>
+
+  <!-- LEVEL CLEAR -->
+  <div class="screen center" id="clear-screen">
+    <div class="big-emoji">🎉</div>
+    <h2 class="title" id="clear-title">Level Cleared!</h2>
+    <p class="brief" id="clear-text"></p>
+    <button class="btn secondary" id="continue-btn">Continue</button>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="screen center" id="gameover-screen">
+    <div class="big-emoji">💔</div>
+    <h2 class="title">Game Over</h2>
+    <p class="brief">The junk food monsters got the better of you this time. Every warrior falls sometimes — get back up!</p>
+    <div class="row-btns">
+      <button class="btn secondary" id="retry-level-btn">Retry This Level</button>
+      <button class="btn" id="restart-game-btn">Restart Game</button>
+    </div>
+  </div>
+
+  <!-- CHAMPION -->
+  <div class="screen center" id="champion-screen">
+    <div class="certificate">
+      <div class="crown">👑</div>
+      <h2>Certificate of Achievement</h2>
+      <div class="title">Nutrition Champion</div>
+      <p style="font-size:0.88rem;">has defeated Lord Junk Food and restored balance to the Healthy Kingdom!</p>
+      <div class="stat-row">
+        <div class="stat"><span class="num" id="final-score">0</span><span class="lbl">FINAL SCORE</span></div>
+        <div class="stat"><span class="num">5/5</span><span class="lbl">BOSSES DEFEATED</span></div>
+        <div class="stat"><span class="num">🏅</span><span class="lbl">HERO MEDAL</span></div>
+      </div>
+    </div>
+    <h2 class="title" style="text-align:left;">Achievements</h2>
+    <div class="ach-list" id="ach-list"></div>
+    <div class="mission-box">
+      <b style="font-family:'Baloo 2',sans-serif; color:var(--moss-dark); display:block; margin-bottom:6px;">Save your score to the Top Players list</b>
+      <div style="display:flex; gap:8px;">
+        <input id="player-name-input" type="text" maxlength="16" placeholder="Your name"
+          style="flex:1; padding:9px 11px; border-radius:10px; border:2px solid #D9EDC8; font-family:'Nunito',sans-serif; font-size:0.9rem;">
+        <button class="btn small secondary" id="save-score-btn" style="width:auto;">Save</button>
+      </div>
+      <div id="save-score-status" style="font-size:0.75rem; color:var(--moss-dark); margin-top:6px;"></div>
+      <div style="font-size:0.68rem; color:#6a7a63; margin-top:4px;">Your name and score will be visible to other players.</div>
+    </div>
+    <button class="btn" id="endless-btn">Try Endless Mode ⭐</button>
+    <button class="btn secondary" id="champion-restart-btn">Play Again</button>
+  </div>
+
+  <!-- ENDLESS MODE RESULT -->
+  <div class="screen center" id="endless-clear-screen">
+    <div class="big-emoji">⭐</div>
+    <h2 class="title">Endless Run Complete</h2>
+    <p class="brief" id="endless-text"></p>
+    <button class="btn secondary" id="endless-back-btn">Back to Champion Screen</button>
+  </div>
+</div>
+
+<script>
+/* ===================== GLOBAL STATE ===================== */
+const Game = {
+  score:0, lives:3, maxLives:3,
+  currentLevelIdx:0,
+  badges:[null,null,null,null,null],
+  achievements:{
+    firstHealthyMeal:false, quizMaster:false, fruitCollector:false,
+    vegetableHero:false, milkDefender:false, healthyChampion:false
+  },
+  fruitCount:0, vegCount:0, milkCount:0,
+  livesLostThisLevel:0,
+  inEndless:false,
+  soundEnabled:true,
+  timers:[],
+  audioCtx:null
+};
+
+const LEVELS = [
+  { key:"catch", name:"Healthy Food Hunt", mission:"Collect healthy foods falling from the sky and avoid the junk food!",
+    good:"🍎 Apple, 🥕 Carrot, 🥛 Milk, 🥬 Vegetables", bad:"🍟 Fries, 🍔 Burger",
+    healthy:[{emoji:"🍎",type:"fruit"},{emoji:"🥕",type:"veg"},{emoji:"🥛",type:"milk"},{emoji:"🥬",type:"veg"}],
+    junk:[{emoji:"🍟"},{emoji:"🍔"}], target:12,
+    boss:{name:"Lazy Potato Monster", emoji:"🥔", defeated:"✨", hp:100, attacks:[{name:"Fry Toss"}], matchDefense:false},
+    badge:"🥉 Bronze Healthy Badge"
+  },
+  { key:"quiz", name:"Nutrition Quiz Challenge", mission:"Answer 10 nutrition questions correctly to unlock the gate and weaken the Sugar Monster.",
+    good:"Nutrition Knowledge", bad:"Sugar Monster's tricky questions",
+    boss:{name:"Sugar Monster", emoji:"🍬", defeated:"✨"},
+    badge:"🥈 Silver Healthy Badge"
+  },
+  { key:"catch", name:"Food Defender", mission:"Protect the kingdom's children — catch healthy foods and avoid junk food!",
+    good:"🍌 Banana, 🐟 Fish, 🍚 Rice, 🥚 Egg", bad:"🥤 Soda, 🍬 Candy, 🍟 Chips",
+    healthy:[{emoji:"🍌",type:"fruit"},{emoji:"🐟",type:"protein"},{emoji:"🍚",type:"grain"},{emoji:"🥚",type:"protein"}],
+    junk:[{emoji:"🥤"},{emoji:"🍬"},{emoji:"🍟"}], target:12,
+    boss:{name:"Fast Food King", emoji:"🍔", defeated:"✨", hp:120, attacks:[{name:"Value Meal Slam"}], matchDefense:false},
+    badge:"🥇 Gold Healthy Badge"
+  },
+  { key:"battle", name:"Healthy Battle Arena", mission:"Fight off waves of junk food monsters using your healthy weapons!",
+    good:"🍎 Fruit Blast, 🥦 Vegetable Shield, 🥛 Milk Power", bad:"🥤 Soda Bottle, 🍬 Candy Monster, 🍟 Chips Creature",
+    weapons:[{label:"Fruit Blast",emoji:"🍎",type:"fruit"},{label:"Vegetable Shield",emoji:"🥦",type:"veg"},{label:"Milk Power",emoji:"🥛",type:"milk"}],
+    waves:[
+      {name:"Soda Bottle", emoji:"🥤", hp:50},
+      {name:"Candy Monster", emoji:"🍬", hp:65},
+      {name:"Chips Creature", emoji:"🍟", hp:80}
+    ],
+    boss:{name:"Junk Food Emperor", emoji:"👹", defeated:"✨", hp:150, attacks:[{name:"Grease Slam"},{name:"Sugar Rush"}], matchDefense:false},
+    badge:"💎 Diamond Badge"
+  },
+  { key:"finalboss", name:"Nutrition Hero Final Battle", mission:"Face Lord Junk Food! Match each attack with the right defense to win.",
+    good:"Healthy Food Power, Nutrition Knowledge, Special Skills", bad:"Sugar Storm, Oil Splash, Soda Bomb",
+    boss:{name:"Lord Junk Food", emoji:"👑", defeated:"🎉", hp:200,
+      attacks:[
+        {name:"Sugar Storm", emoji:"🍬🌪️", defense:"Healthy Food Power"},
+        {name:"Oil Splash", emoji:"🛢️💦", defense:"Nutrition Knowledge"},
+        {name:"Soda Bomb", emoji:"🥤💥", defense:"Special Skills"}
+      ], matchDefense:true},
+    badge:"🏅 Hero Medal"
+  }
+];
+
+const QUIZ_QUESTIONS = [
+  {q:"Which food is high in Vitamin C?", options:["Orange","White bread","Butter","Soda"], correct:0},
+  {q:"Which is healthier: water or soda?", options:["Water","Soda"], correct:0},
+  {q:"Which food group helps build strong muscles?", options:["Protein foods like chicken, fish, eggs","Candy","Soda","Chips"], correct:0},
+  {q:"Which of these is a whole grain?", options:["Brown rice","White sugar","Fried chips","Candy"], correct:0},
+  {q:"Which vitamin comes mainly from sunlight and helps your bones?", options:["Vitamin D","Vitamin C","Vitamin B12","Vitamin K"], correct:0},
+  {q:"Which food is a good source of calcium for strong bones?", options:["Milk","Soda","Candy","Fries"], correct:0},
+  {q:"Fiber is mostly found in which food?", options:["Vegetables and whole grains","Candy","Soda","Fried chicken skin"], correct:0},
+  {q:"Which snack is the healthiest choice?", options:["Fresh fruit","Chocolate bar","Potato chips","Soda"], correct:0},
+  {q:"Why is water important for your body?", options:["Keeps you hydrated and helps your body function","Makes you taller instantly","Has lots of sugar for energy","Replaces the need for food"], correct:0},
+  {q:"Which meal is the most balanced?", options:["Grilled chicken, rice, and vegetables","Only candy","Only soda and chips","Fried everything"], correct:0}
+];
+
+const ACHIEVEMENT_INFO = {
+  firstHealthyMeal:{icon:"🍽️", label:"First Healthy Meal", desc:"Collect your first healthy food"},
+  quizMaster:{icon:"🧠", label:"Quiz Master", desc:"Get a perfect score on the nutrition quiz"},
+  fruitCollector:{icon:"🍓", label:"Fruit Collector", desc:"Collect or use 5 fruits"},
+  vegetableHero:{icon:"🥦", label:"Vegetable Hero", desc:"Collect or use 5 vegetables"},
+  milkDefender:{icon:"🥛", label:"Milk Defender", desc:"Collect or use 5 milk"},
+  healthyChampion:{icon:"🏆", label:"Healthy Champion", desc:"Complete all 5 levels"}
+};
+
+/* ===================== HELPERS ===================== */
+function clearAllTimers(){ Game.timers.forEach(id => { clearInterval(id); clearTimeout(id); }); Game.timers = []; }
+function addTimer(id){ Game.timers.push(id); return id; }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function updateHearts(){
+  const filled = Math.max(0, Math.min(Game.lives, Game.maxLives));
+  const empty = Math.max(0, Game.maxLives - filled);
+  document.getElementById('hearts-display').textContent = '❤️'.repeat(filled) + '🖤'.repeat(empty);
+}
+function updateScore(){ document.getElementById('score-display').textContent = Game.score; }
+function addScore(n){ Game.score += n; updateScore(); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* sound */
+function ensureAudio(){ if(!Game.audioCtx){ try{ Game.audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function playTone(freqs, dur, type){
+  if(!Game.soundEnabled) return;
+  ensureAudio();
+  if(!Game.audioCtx) return;
+  const ctx = Game.audioCtx;
+  let t = ctx.currentTime;
+  freqs.forEach((f, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = f;
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t + dur);
+    t += dur * 0.8;
+  });
+}
+const sfx = {
+  click: () => playTone([440], 0.08, 'square'),
+  collect: () => playTone([660, 880], 0.09, 'triangle'),
+  hit: () => playTone([180], 0.18, 'sawtooth'),
+  boss: () => playTone([300, 400, 500], 0.12, 'square'),
+  victory: () => playTone([523, 659, 784, 1047], 0.16, 'triangle'),
+  gameover: () => playTone([300, 220, 140], 0.2, 'sawtooth')
+};
+document.getElementById('mute-btn').addEventListener('click', () => {
+  Game.soundEnabled = !Game.soundEnabled;
+  document.getElementById('mute-btn').textContent = Game.soundEnabled ? '🔊' : '🔇';
+});
+
+/* achievements */
+function unlockAchievement(key){
+  if(Game.achievements[key]) return;
+  Game.achievements[key] = true;
+  const info = ACHIEVEMENT_INFO[key];
+  toast(`🏅 Achievement Unlocked: ${info.label}`);
+}
+function trackCollected(type){
+  unlockAchievement('firstHealthyMeal');
+  if(type === 'fruit'){ Game.fruitCount++; if(Game.fruitCount >= 5) unlockAchievement('fruitCollector'); }
+  if(type === 'veg'){ Game.vegCount++; if(Game.vegCount >= 5) unlockAchievement('vegetableHero'); }
+  if(type === 'milk'){ Game.milkCount++; if(Game.milkCount >= 5) unlockAchievement('milkDefender'); }
+}
+
+/* ===================== LEVEL LIST / START ===================== */
+function renderLevelList(){
+  const box = document.getElementById('level-list');
+  box.innerHTML = LEVELS.map((lvl, i) => `
+    <div class="level-row">
+      <span class="num">${i+1}</span>
+      <span>${lvl.name}</span>
+      <span class="badge-slot">${Game.badges[i] ? Game.badges[i].split(' ')[0] : '🔒'}</span>
+    </div>`).join('');
+}
+renderLevelList();
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  ensureAudio(); sfx.click();
+  document.getElementById('hud').style.display = 'flex';
+  goToLevel(0);
+});
+document.getElementById('credits-btn').addEventListener('click', () => { sfx.click(); showScreen('credits-screen'); });
+document.getElementById('credits-back-btn').addEventListener('click', () => { sfx.click(); showScreen('start-screen'); });
+
+/* ===================== LEVEL ROUTING ===================== */
+function goToLevel(idx){
+  clearAllTimers();
+  Game.inEndless = false;
+  Game.currentLevelIdx = idx;
+  Game.livesLostThisLevel = 0;
+  const lvl = LEVELS[idx];
+  document.getElementById('level-indicator').textContent = `Level ${idx+1} of 5`;
+  document.getElementById('banner-subtitle').textContent = lvl.name;
+  document.getElementById('brief-title').textContent = `Level ${idx+1} — ${lvl.name}`;
+  document.getElementById('brief-mission').textContent = lvl.mission;
+  document.getElementById('brief-good').textContent = lvl.good;
+  document.getElementById('brief-bad').textContent = lvl.bad;
+  document.getElementById('brief-boss').textContent = lvl.boss.name;
+  document.getElementById('brief-reward').textContent = lvl.badge;
+  updateHearts(); updateScore();
+  showScreen('brief-screen');
+}
+
+document.getElementById('brief-start-btn').addEventListener('click', () => {
+  sfx.click();
+  const lvl = LEVELS[Game.currentLevelIdx];
+  if(lvl.key === 'catch') startCatchGame(lvl);
+  else if(lvl.key === 'quiz') startQuiz(lvl);
+  else if(lvl.key === 'battle') startBattleArena(lvl);
+  else if(lvl.key === 'finalboss') startFinalBoss(lvl);
+});
+
+/* ===================== LOSE A LIFE / GAME OVER ===================== */
+function loseLife(){
+  Game.lives = Math.max(0, Game.lives - 1);
+  Game.livesLostThisLevel += 1;
+  updateHearts();
+  sfx.hit();
+  if(Game.lives <= 0){
+    clearAllTimers();
+    sfx.gameover();
+    if(Game.inEndless){
+      document.getElementById('endless-text').textContent =
+        `You collected ${catchState ? catchState.caught : 0} healthy foods before the junk food overwhelmed you!`;
+      showScreen('endless-clear-screen');
+    } else {
+      showScreen('gameover-screen');
+    }
+  }
+}
+document.getElementById('retry-level-btn').addEventListener('click', () => {
+  Game.lives = Game.maxLives;
+  goToLevel(Game.currentLevelIdx);
+});
+document.getElementById('restart-game-btn').addEventListener('click', () => fullReset());
+
+function finishLevel(){
+  const lvl = LEVELS[Game.currentLevelIdx];
+  addScore(100);
+  let perfect = false;
+  if(Game.livesLostThisLevel === 0){ addScore(200); perfect = true; }
+  Game.badges[Game.currentLevelIdx] = lvl.badge;
+  document.getElementById('clear-title').textContent = `${lvl.name} — Cleared!`;
+  document.getElementById('clear-text').textContent =
+    `You earned the ${lvl.badge}!` + (perfect ? " Perfect level — no lives lost, +200 bonus!" : "");
+  sfx.victory();
+  showScreen('clear-screen');
+}
+document.getElementById('continue-btn').addEventListener('click', () => {
+  sfx.click();
+  const next = Game.currentLevelIdx + 1;
+  if(next >= LEVELS.length){
+    unlockAchievement('healthyChampion');
+    document.getElementById('final-score').textContent = Game.score;
+    renderAchievements();
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('banner-subtitle').textContent = 'The Healthy Kingdom has been saved!';
+    showScreen('champion-screen');
+  } else {
+    goToLevel(next);
+  }
+});
+
+function renderAchievements(){
+  const box = document.getElementById('ach-list');
+  box.innerHTML = Object.keys(ACHIEVEMENT_INFO).map(key => {
+    const info = ACHIEVEMENT_INFO[key];
+    const earned = Game.achievements[key];
+    return `<div class="ach-item ${earned ? '' : 'locked'}"><span class="ic">${earned ? info.icon : '🔒'}</span>
+      <span><b>${info.label}</b> — ${info.desc}</span></div>`;
+  }).join('');
+}
+
+/* ===================== CATCH GAME (levels 1 & 3) ===================== */
+let catchState = null;
+function startCatchGame(lvl){
+  document.getElementById('catch-label').textContent = lvl.name;
+  catchState = { caught:0, basketX:45, items:[], nextId:0 };
+  document.getElementById('catch-inventory').innerHTML = '';
+  renderCatchProgress();
+  const area = document.getElementById('catch-area');
+  area.innerHTML = '<div class="basket" id="basket" style="left:45%;">🧺</div>';
+  showScreen('catch-screen');
+
+  const moveBasket = (delta) => {
+    catchState.basketX = Math.max(5, Math.min(90, catchState.basketX + delta));
+    document.getElementById('basket').style.left = catchState.basketX + '%';
+  };
+  document.getElementById('catch-left').onclick = () => { sfx.click(); moveBasket(-10); };
+  document.getElementById('catch-right').onclick = () => { sfx.click(); moveBasket(10); };
+  document.onkeydown = (e) => {
+    if(document.getElementById('catch-screen').classList.contains('active')){
+      if(e.key === 'ArrowLeft') moveBasket(-10);
+      if(e.key === 'ArrowRight') moveBasket(10);
+    }
+  };
+
+  const spawnInterval = addTimer(setInterval(() => spawnItem(lvl), 850));
+  const tickInterval = addTimer(setInterval(() => tickCatchGame(lvl), 50));
+}
+
+function spawnItem(lvl){
+  const pools = [];
+  lvl.healthy.forEach(h => pools.push({...h, kind:'healthy'}));
+  lvl.junk.forEach(j => pools.push({...j, kind:'junk'}));
+  if(Math.random() < 0.06 && Game.lives < Game.maxLives) pools.push({emoji:'❤️', kind:'heart'});
+  const pick = pools[Math.floor(Math.random() * pools.length)];
+  const item = { id: catchState.nextId++, x: 10 + Math.random() * 80, y: 0, ...pick };
+  catchState.items.push(item);
+  const el = document.createElement('div');
+  el.className = 'falling-item';
+  el.id = 'item-' + item.id;
+  el.textContent = item.emoji;
+  el.style.left = item.x + '%';
+  el.style.top = '0%';
+  document.getElementById('catch-area').appendChild(el);
+}
+
+function tickCatchGame(lvl){
+  const area = document.getElementById('catch-area');
+  const areaHeight = area.clientHeight;
+  catchState.items.forEach(item => {
+    item.y += 3;
+    const el = document.getElementById('item-' + item.id);
+    if(el) el.style.top = item.y + 'px';
+  });
+  const basketZoneTop = areaHeight - 46;
+  catchState.items = catchState.items.filter(item => {
+    if(item.y >= basketZoneTop && item.y < basketZoneTop + 26 && !item.resolved){
+      if(Math.abs(item.x - catchState.basketX) < 12){
+        item.resolved = true;
+        resolveCatch(item, lvl);
+        const el = document.getElementById('item-' + item.id);
+        if(el) el.remove();
+        return false;
+      }
+    }
+    if(item.y > areaHeight + 20){
+      const el = document.getElementById('item-' + item.id);
+      if(el) el.remove();
+      return false;
+    }
+    return true;
+  });
+}
+
+function resolveCatch(item, lvl){
+  if(item.kind === 'healthy'){
+    sfx.collect();
+    addScore(10);
+    catchState.caught++;
+    trackCollected(item.type);
+    const inv = document.getElementById('catch-inventory');
+    const span = document.createElement('span'); span.textContent = item.emoji; inv.appendChild(span);
+    renderCatchProgress();
+    if(catchState.caught >= lvl.target){
+      clearAllTimers();
+      startBoss(lvl.boss);
+    }
+  } else if(item.kind === 'junk'){
+    loseLife();
+  } else if(item.kind === 'heart'){
+    if(Game.lives < Game.maxLives){ Game.lives++; updateHearts(); sfx.collect(); }
+  }
+}
+function renderCatchProgress(){
+  if(Game.inEndless){
+    document.getElementById('catch-progress').textContent = `Collected: ${catchState.caught}`;
+  } else {
+    document.getElementById('catch-progress').textContent = `Caught ${catchState.caught} / ${LEVELS[Game.currentLevelIdx].target}`;
+  }
+}
+
+/* ===================== QUIZ (level 2) ===================== */
+let quizState = null;
+function startQuiz(lvl){
+  quizState = { idx:0, wrongCount:0 };
+  showScreen('quiz-screen');
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  const q = QUIZ_QUESTIONS[quizState.idx];
+  document.getElementById('quiz-progress').textContent = `Question ${quizState.idx+1} of ${QUIZ_QUESTIONS.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  const box = document.getElementById('quiz-options');
+  box.innerHTML = '';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+
+  const correctText = q.options[q.correct];
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  const newCorrectIdx = shuffled.indexOf(correctText);
+
+  shuffled.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleQuizAnswer(i, newCorrectIdx, btn, box);
+    box.appendChild(btn);
+  });
+}
+function handleQuizAnswer(i, correctIdx, btnEl, box){
+  box.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  if(i === correctIdx){
+    btnEl.classList.add('correct');
+    addScore(20); sfx.collect();
+  } else {
+    btnEl.classList.add('incorrect');
+    box.children[correctIdx].classList.add('correct');
+    quizState.wrongCount++;
+    loseLife();
+  }
+  document.getElementById('quiz-next-btn').style.display = 'block';
+}
+document.getElementById('quiz-next-btn').addEventListener('click', () => {
+  sfx.click();
+  quizState.idx++;
+  if(quizState.idx >= QUIZ_QUESTIONS.length){
+    if(quizState.wrongCount === 0) unlockAchievement('quizMaster');
+    const lvl = LEVELS[Game.currentLevelIdx];
+    addScore(30);
+    document.getElementById('clear-title').textContent = `${lvl.boss.name} — Defeated!`;
+    document.getElementById('clear-text').textContent = "Your nutrition knowledge shattered the Sugar Monster's power!";
+    finishLevel();
+  } else {
+    renderQuizQuestion();
+  }
+});
+
+/* ===================== TOP PLAYERS LEADERBOARD ===================== */
+const LEADERBOARD_KEY = 'nutrition_warriors_leaderboard_v1';
+let memoryLeaderboard = []; // fallback if window.storage isn't available in this view
+
+function storageAvailable(){
+  return typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function' && typeof window.storage.set === 'function';
+}
+function escapeHtml(str){ const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+
+async function loadLeaderboard(){
+  if(!storageAvailable()) return memoryLeaderboard;
+  try{
+    const res = await window.storage.get(LEADERBOARD_KEY, true);
+    if(res && res.value) return JSON.parse(res.value);
+    return [];
+  }catch(e){ return []; }
+}
+async function saveLeaderboardList(list){
+  if(!storageAvailable()){ memoryLeaderboard = list; return; }
+  try{ await window.storage.set(LEADERBOARD_KEY, JSON.stringify(list), true); }
+  catch(e){ memoryLeaderboard = list; }
+}
+async function submitScore(name, score){
+  const list = await loadLeaderboard();
+  list.push({ name: (name || 'Nutrition Hero').slice(0, 16), score });
+  list.sort((a, b) => b.score - a.score);
+  const trimmed = list.slice(0, 10);
+  await saveLeaderboardList(trimmed);
+  return trimmed;
+}
+async function renderLeaderboard(){
+  const box = document.getElementById('leaderboard-list');
+  box.textContent = 'Loading...';
+  let list = [];
+  try{ list = await loadLeaderboard(); }catch(e){ list = []; }
+  if(!list.length){ box.textContent = 'No champions yet — be the first!'; return; }
+  box.innerHTML = list.slice(0, 5).map((entry, i) =>
+    `<div style="display:flex; justify-content:space-between; padding:3px 0;">
+       <span>${i+1}. ${escapeHtml(entry.name)}</span><span>⭐ ${entry.score}</span>
+     </div>`).join('');
+}
+renderLeaderboard();
+
+document.getElementById('save-score-btn').addEventListener('click', async () => {
+  sfx.click();
+  const btn = document.getElementById('save-score-btn');
+  const input = document.getElementById('player-name-input');
+  const status = document.getElementById('save-score-status');
+  btn.disabled = true; input.disabled = true;
+  status.textContent = 'Saving...';
+  try{
+    await submitScore(input.value.trim(), Game.score);
+    status.textContent = 'Saved! Check the home screen leaderboard. 🎉';
+  }catch(e){
+    status.textContent = "Couldn't save your score right now.";
+    btn.disabled = false; input.disabled = false;
+  }
+});
+
+/* ===================== BOSS BATTLE (generic engine) ===================== */
+let bossState = null;
+function startBoss(bossCfg, onDone){
+  bossState = { hp:bossCfg.hp, maxHp:bossCfg.hp, cfg:bossCfg, onDone: onDone || finishLevel, canAct:true };
+  document.getElementById('boss-name').textContent = bossCfg.name;
+  document.getElementById('boss-emoji').textContent = bossCfg.emoji;
+  document.getElementById('boss-hp-fill').style.width = '100%';
+  document.getElementById('telegraph').classList.remove('show');
+  document.getElementById('wave-indicator').textContent = '';
+  sfx.boss();
+
+  const weaponRow = document.getElementById('weapon-row');
+  weaponRow.innerHTML = '';
+  const lvl = LEVELS[Game.currentLevelIdx];
+  const weapons = (lvl.key === 'battle') ? lvl.weapons : [{label:'Attack!', emoji:'⚔️'}];
+  weapons.forEach(w => {
+    const btn = document.createElement('button');
+    btn.className = 'weapon-btn';
+    btn.innerHTML = `${w.emoji}<br>${w.label}`;
+    btn.onclick = () => attackBoss(w);
+    weaponRow.appendChild(btn);
+  });
+
+  showScreen('boss-screen');
+  scheduleBossAttack();
+}
+
+function attackBoss(weapon){
+  if(!bossState || bossState.hp <= 0 || !bossState.canAct) return;
+  bossState.canAct = false;
+  addTimer(setTimeout(() => { if(bossState) bossState.canAct = true; }, 450));
+  if(weapon.type) trackCollected(weapon.type);
+  bossState.hp = Math.max(0, bossState.hp - 20);
+  document.getElementById('boss-hp-fill').style.width = (bossState.hp / bossState.maxHp * 100) + '%';
+  document.getElementById('boss-emoji').classList.add('hit');
+  setTimeout(() => document.getElementById('boss-emoji').classList.remove('hit'), 300);
+  sfx.hit();
+  if(bossState.hp <= 0){
+    clearAllTimers();
+    addScore(30);
+    document.getElementById('boss-emoji').textContent = bossState.cfg.defeated || '✨';
+    sfx.victory();
+    setTimeout(() => bossState.onDone(), 400);
+  }
+}
+
+function scheduleBossAttack(){
+  if(!bossState || !bossState.cfg.attacks || bossState.cfg.attacks.length === 0) return;
+  const delay = 2800 + Math.random() * 2200;
+  addTimer(setTimeout(() => {
+    if(!bossState || bossState.hp <= 0) return;
+    triggerTelegraph();
+  }, delay));
+}
+
+function triggerTelegraph(){
+  const cfg = bossState.cfg;
+  const attack = cfg.attacks[Math.floor(Math.random() * cfg.attacks.length)];
+  document.getElementById('boss-emoji').classList.add('attack');
+  setTimeout(() => document.getElementById('boss-emoji').classList.remove('attack'), 300);
+
+  const telegraph = document.getElementById('telegraph');
+  telegraph.classList.add('show');
+  document.getElementById('telegraph-name').textContent = `${cfg.name} uses ${attack.name}!` + (attack.emoji ? ' ' + attack.emoji : '');
+  const btnRow = document.getElementById('telegraph-buttons');
+  btnRow.innerHTML = '';
+
+  let resolved = false;
+  const timeLimit = 1700;
+  const startTime = Date.now();
+  const timerFill = document.getElementById('telegraph-timer-fill');
+  timerFill.style.transition = 'none';
+  timerFill.style.width = '100%';
+  requestAnimationFrame(() => {
+    timerFill.style.transition = `width ${timeLimit}ms linear`;
+    timerFill.style.width = '0%';
+  });
+
+  function resolveTelegraph(success){
+    if(resolved) return;
+    resolved = true;
+    telegraph.classList.remove('show');
+    if(success){
+      toast(cfg.matchDefense ? "Defended successfully!" : "Dodged!");
+    } else {
+      loseLife();
+    }
+    if(bossState && bossState.hp > 0) scheduleBossAttack();
+  }
+
+  if(cfg.matchDefense){
+    const defenses = cfg.attacks.map(a => a.defense);
+    const shuffled = [...defenses].sort(() => Math.random() - 0.5);
+    shuffled.forEach(defLabel => {
+      const btn = document.createElement('button');
+      btn.className = 'defense-btn';
+      btn.textContent = defLabel;
+      btn.onclick = () => resolveTelegraph(defLabel === attack.defense);
+      btnRow.appendChild(btn);
+    });
+  } else {
+    const btn = document.createElement('button');
+    btn.className = 'defense-btn';
+    btn.textContent = 'Dodge!';
+    btn.onclick = () => resolveTelegraph(true);
+    btnRow.appendChild(btn);
+  }
+
+  addTimer(setTimeout(() => resolveTelegraph(false), timeLimit));
+}
+
+/* ===================== BATTLE ARENA (level 4, waves) ===================== */
+function startBattleArena(lvl){
+  let waveIdx = 0;
+  function nextWave(){
+    if(waveIdx >= lvl.waves.length){
+      document.getElementById('wave-indicator').textContent = 'Final Boss!';
+      startBoss(lvl.boss);
+      return;
+    }
+    document.getElementById('wave-indicator').textContent = `Wave ${waveIdx+1} of ${lvl.waves.length}`;
+    startBoss(lvl.waves[waveIdx], () => { waveIdx++; nextWave(); });
+  }
+  nextWave();
+}
+
+/* ===================== FINAL BOSS (level 5) ===================== */
+function startFinalBoss(lvl){
+  startBoss(lvl.boss, () => {
+    document.getElementById('clear-title').textContent = "Lord Junk Food — Defeated!";
+    document.getElementById('clear-text').textContent = "The Healthy Kingdom is saved! One more step to becoming Nutrition Champion...";
+    finishLevel();
+  });
+}
+
+/* ===================== ENDLESS MODE ===================== */
+let endlessState = null;
+function startEndlessMode(){
+  clearAllTimers();
+  Game.lives = Game.maxLives; updateHearts();
+  endlessState = { caught:0, basketX:45, items:[], nextId:0, speed:3, spawnRate:850 };
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('catch-label').textContent = 'Endless Mode';
+  document.getElementById('catch-progress').textContent = 'Survive as long as you can!';
+  document.getElementById('catch-inventory').innerHTML = '';
+  const area = document.getElementById('catch-area');
+  area.innerHTML = '<div class="basket" id="basket" style="left:45%;">🧺</div>';
+  showScreen('catch-screen');
+  catchState = endlessState;
+
+  const lvl = { healthy: LEVELS[0].healthy.concat(LEVELS[2].healthy), junk: LEVELS[0].junk.concat(LEVELS[2].junk), target: Infinity };
+
+  const moveBasket = (delta) => {
+    catchState.basketX = Math.max(5, Math.min(90, catchState.basketX + delta));
+    document.getElementById('basket').style.left = catchState.basketX + '%';
+  };
+  document.getElementById('catch-left').onclick = () => moveBasket(-10);
+  document.getElementById('catch-right').onclick = () => moveBasket(10);
+
+  function spawnLoop(){
+    if(Game.lives <= 0) return;
+    spawnItem(lvl);
+    endlessState.spawnRate = Math.max(350, endlessState.spawnRate - 4);
+    addTimer(setTimeout(spawnLoop, endlessState.spawnRate));
+  }
+  spawnLoop();
+  const tickInterval = addTimer(setInterval(() => tickCatchGame(lvl), 50));
+}
+document.getElementById('endless-btn').addEventListener('click', () => { Game.inEndless = true; startEndlessMode(); });
+document.getElementById('endless-back-btn').addEventListener('click', () => {
+  Game.inEndless = false;
+  document.getElementById('hud').style.display = 'none';
+  showScreen('champion-screen');
+});
+
+/* override resolveCatch's level-complete check for endless (target Infinity so never triggers boss) handled naturally */
+
+/* ===================== RESET ===================== */
+function fullReset(){
+  clearAllTimers();
+  Game.score = 0; Game.lives = 3; Game.currentLevelIdx = 0; Game.inEndless = false;
+  Game.badges = [null,null,null,null,null];
+  Game.achievements = { firstHealthyMeal:false, quizMaster:false, fruitCollector:false, vegetableHero:false, milkDefender:false, healthyChampion:false };
+  Game.fruitCount = 0; Game.vegCount = 0; Game.milkCount = 0;
+  updateScore(); updateHearts();
+  renderLevelList();
+  renderLeaderboard();
+  const saveBtn = document.getElementById('save-score-btn');
+  const nameInput = document.getElementById('player-name-input');
+  saveBtn.disabled = false; nameInput.disabled = false; nameInput.value = '';
+  document.getElementById('save-score-status').textContent = '';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('banner-subtitle').textContent = 'Collect. Defend. Learn. Become the Nutrition Champion.';
+  showScreen('start-screen');
+}
+document.getElementById('champion-restart-btn').addEventListener('click', () => fullReset());
+</script>
+</body>
+</html>
